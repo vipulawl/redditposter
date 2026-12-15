@@ -1,5 +1,43 @@
 # Reddit Comment Bot
 
+Two configs share this code:
+
+| Config | What it does | Workflow |
+|---|---|---|
+| `config.yaml` | Gavi WhatsApp automation comments | `reddit-bot.yml` |
+| `config-sellonllm.yaml` | SellOnLLM: answers people asking how to get their brand named by ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews | `sellonllm-reddit.yml` |
+
+## SellOnLLM answers (`config-sellonllm.yaml`, `answer_generator.py`)
+
+Fully automatic, every 2 hours on GitHub Actions. No approval step and no email: each run's summary lists what it posted.
+
+- **Finds** new posts (last 24 h) in the listed subreddits that contain an AEO / AI-visibility phrase.
+- **Fit check** (gpt-4o-mini): only a person asking for specific how-to help. Debates, news, rants and tool promos are skipped.
+- **Answer** (gpt-4o): concrete steps for their kind of business, using the `expertise` brief in the config.
+- **Brand mention:** SellOnLLM is mentioned once, with a disclosure ("I work on SellOnLLM…"). There is no mention where the subreddit's rules (read from Reddit) forbid self-promotion.
+- **Checked in code, with 1 rewrite if a check fails:**
+  - no links, URLs or domains;
+  - a disclosure whenever the brand is named;
+  - one mention at most;
+  - no calls to action;
+  - no template phrasing or bold;
+  - 50–260 words.
+- **Limits** are counted from the account's own comment history, so they hold across stateless runs:
+  - 1 reply per run;
+  - 2 per 24 h;
+  - 30 min apart;
+  - the same subreddit at most once every 3 days;
+  - posts with more than 30 comments are skipped.
+- **Cost:** about $0.01 per post evaluated, up to about $0.10 a day.
+
+```bash
+python main.py --config config-sellonllm.yaml --dry-run   # drafts only
+python main.py --config config-sellonllm.yaml             # posts
+```
+
+Setup: create the Reddit app and refresh token for the posting account (below). Then add the GitHub secrets
+`SELLONLLM_REDDIT_CLIENT_ID`, `SELLONLLM_REDDIT_CLIENT_SECRET` and `SELLONLLM_REDDIT_REFRESH_TOKEN` (`OPENAI_API_KEY` is shared).
+
 An automated way to post **contextual** (not spammy) comments on relevant Reddit posts within specified subreddits and topics. Fully configurable via `config.yaml`.
 
 ## Features
@@ -80,6 +118,8 @@ python main.py --loop 3600
 | `settings.delay_between_comments` | Seconds between comments (rate limit) |
 | `settings.max_comments_per_run` | Safety cap per run |
 | `comment_mode` | `template`, `openai`, or `anthropic` |
+| `settings.daily_cap` / `min_gap_minutes` / `one_per_subreddit_per_days` | SellOnLLM limits (disclosed_answer style only) |
+| `--config FILE` | Which config to run (default `config.yaml`) |
 
 ## Reddit rules
 

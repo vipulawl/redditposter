@@ -1,0 +1,34 @@
+# SellOnLLM Reddit answers — every 2 hours (UTC). Posts at most 2 a day, 30+ min apart, 1 per subreddit per 3 days.
+# Secrets: SELLONLLM_REDDIT_CLIENT_ID, SELLONLLM_REDDIT_CLIENT_SECRET, SELLONLLM_REDDIT_REFRESH_TOKEN, OPENAI_API_KEY
+# What was posted shows in each run's summary (Actions → run → Summary).
+
+name: SellOnLLM Reddit answers
+
+on:
+  schedule:
+    - cron: "37 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Draft only, don't post"
+        type: boolean
+        default: true
+
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run
+        env:
+          REDDIT_CLIENT_ID: ${{ secrets.SELLONLLM_REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.SELLONLLM_REDDIT_CLIENT_SECRET }}
+          REDDIT_REFRESH_TOKEN: ${{ secrets.SELLONLLM_REDDIT_REFRESH_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        run: python main.py --config config-sellonllm.yaml $DRY_RUN

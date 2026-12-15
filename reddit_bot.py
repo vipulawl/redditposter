@@ -15,6 +15,7 @@ from praw.models import Submission
 
 from config_loader import load_config, Config
 from comment_generator import generate_comment
+from answer_generator import generate_answer
 
 
 # State file to track which posts we've already commented on
@@ -154,13 +155,67 @@ def post_passes_filters(submission: Submission, config: Config) -> bool:
     return True
 
 
-def run_bot(dry_run: bool = False):
+def recent_activity(reddit: praw.Reddit, config: Config) -> dict:
+    """The account's own comments in the configured subreddits: how many in 24 h, the latest time, and where."""
+    subs = {s.lower() for s in config.subreddits}
+    now = datetime.utcnow().timestamp()
+    out = {"last_24h": 0, "latest": 0.0, "by_sub": {}}
+    try:
+        for c in reddit.user.me().comments.new(limit=100):
+            sub = c.subreddit.display_name.lower()
+            if sub not in subs:
+                continue
+            if now - c.created_utc < 86400:
+                out["last_24h"] += 1
+            out["latest"] = max(out["latest"], c.created_utc)
+            out["by_sub"][sub] = max(out["by_sub"].get(sub, 0), c.created_utc)
+    except Exception as e:
+        print(f"[WARN] could not read own comments: {e}")
+        out["unknown"] = True
+    return out
+
+
+def subreddit_rules(subreddit) -> list[str]:
+    try:
+        return [f"{r.short_name}: {(r.description or '')[:300]}" for r in subreddit.rules]
+    except Exception:
+        return []
+
+
+def write_summary(lines: list[str]):
+    """GitHub Actions run summary: what was posted, without an email."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path and lines:
+        with open(path, "a") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+def run_bot(dry_run: bool = False, config_path: str = "config.yaml"):
     """
     Main bot loop: find relevant posts and post contextual comments.
     Set dry_run=True to only print what would be done without posting.
     """
-    config = load_config()
+    config = load_config(Path(__file__).parent / config_path)
     reddit = create_reddit_client()
+    disclosed = config.product.get("style") == "disclosed_answer"
+    summary = [f"## {config.product.get('name', 'Reddit bot')} run ({'dry run' if dry_run else 'live'})"]
+
+    # Daily cap and spacing, read from the account itself so they hold across stateless runs
+    activity = recent_activity(reddit, config) if disclosed else {"last_24h": 0, "latest": 0, "by_sub": {}}
+    daily_cap = config.settings.get("daily_cap")
+    gap = config.settings.get("min_gap_minutes", 0) * 60
+    sub_days = config.settings.get("one_per_subreddit_per_days", 0)
+    if disclosed and not dry_run:
+        if activity.get("unknown"):
+            print("Stopping: can't verify the daily cap.")
+            return
+        if daily_cap is not None and activity["last_24h"] >= daily_cap:
+            print(f"Daily cap reached ({activity['last_24h']}/{daily_cap} in 24 h).")
+            write_summary(summary + [f"Daily cap reached ({activity['last_24h']}/{daily_cap})."])
+            return
+        if gap and datetime.utcnow().timestamp() - activity["latest"] < gap:
+            print("Last comment was too recent; waiting for the next run.")
+            return
 
     commented_ids = load_commented_posts() if config.settings.get("skip_already_commented", True) else set()
     comments_posted = 0
@@ -183,6 +238,11 @@ def run_bot(dry_run: bool = False):
 
         try:
             subreddit = reddit.subreddit(subreddit_name)
+            last_here = activity["by_sub"].get(subreddit_name.lower(), 0)
+            if disclosed and sub_days and datetime.utcnow().timestamp() - last_here < sub_days * 86400:
+                print(f"[SKIP] r/{subreddit_name}: replied there in the last {sub_days} days")
+                continue
+            rules = None
             sort = config.settings.get("post_sort", "new")
             limit = config.settings.get("posts_per_subreddit", 25)
 
@@ -225,13 +285,19 @@ def run_bot(dry_run: bool = False):
 
                 # Generate comment
                 try:
-                    comment_text = generate_comment(
-                        submission_title=submission.title,
-                        submission_body=submission.selftext or "",
-                        topic=topic,
-                        config=config,
-                        matched_phrase=topic.get("_matched_phrase"),
-                    )
+                    if disclosed:
+                        if rules is None:
+                            rules = subreddit_rules(subreddit)
+                        answer = generate_answer(submission.title, submission.selftext or "", subreddit_name, rules, config)
+                        comment_text = answer["reply"] if answer else None
+                    else:
+                        comment_text = generate_comment(
+                            submission_title=submission.title,
+                            submission_body=submission.selftext or "",
+                            topic=topic,
+                            config=config,
+                            matched_phrase=topic.get("_matched_phrase"),
+                        )
                 except Exception as e:
                     print(f"  [ERROR] Failed to generate comment for {submission.id}: {e}")
                     continue
@@ -246,7 +312,8 @@ def run_bot(dry_run: bool = False):
                     print(f"\n[DRY RUN] Would comment on: {submission.title[:60]}...")
                     print(f"  URL: https://reddit.com{submission.permalink}")
                     print(f"  Topic: {topic['name']}")
-                    print(f"  Comment: {comment_text[:200]}...")
+                    print(f"  Comment: {comment_text if disclosed else comment_text[:200] + '...'}")
+                    summary.append(f"- **Would reply** in r/{subreddit_name}: [{submission.title[:80]}](https://reddit.com{submission.permalink})\n\n  > " + comment_text.replace("\n", "\n  > "))
                 else:
                     # Double-check we haven't already commented (important when state isn't persisted, e.g. GitHub Actions)
                     if already_commented_on_reddit(submission, reddit):
@@ -258,6 +325,7 @@ def run_bot(dry_run: bool = False):
                         print(f"\n[POSTED] Commented on: {submission.title[:60]}...")
                         print(f"  URL: https://reddit.com{submission.permalink}")
                         save_commented_post(submission.id, config)
+                        summary.append(f"- **Replied** in r/{subreddit_name}: [{submission.title[:80]}](https://reddit.com{submission.permalink})\n\n  > " + comment_text.replace("\n", "\n  > "))
                         comments_posted += 1
                         time.sleep(delay)
                     except praw.exceptions.RedditAPIException as e:
@@ -271,6 +339,8 @@ def run_bot(dry_run: bool = False):
     print("-" * 50)
     print(f"Run complete. Comments posted: {comments_posted}")
     print(f"Summary: {posts_checked} posts checked, {posts_passed_filters} passed filters, {posts_matched_keywords} matched keywords")
+    summary.append(f"\n{posts_checked} posts checked, {posts_matched_keywords} matched keywords, {comments_posted} replies posted.")
+    write_summary(summary)
 
 
 if __name__ == "__main__":

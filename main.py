@@ -37,6 +37,11 @@ def main():
         help="Preview actions without posting comments",
     )
     parser.add_argument(
+        "--config",
+        default="config.yaml",
+        help="Config file (config.yaml = Gavi, config-sellonllm.yaml = SellOnLLM)",
+    )
+    parser.add_argument(
         "--loop",
         type=int,
         metavar="SECONDS",
@@ -63,7 +68,7 @@ def main():
         print(f"Running in loop mode (interval: {args.loop}s). Ctrl+C to stop.")
         while True:
             try:
-                run_bot(dry_run=args.dry_run)
+                run_bot(dry_run=args.dry_run, config_path=args.config)
             except KeyboardInterrupt:
                 print("\nStopped.")
                 break
@@ -71,7 +76,7 @@ def main():
                 print(f"Run error: {e}")
             time.sleep(args.loop)
     else:
-        run_bot(dry_run=args.dry_run)
+        run_bot(dry_run=args.dry_run, config_path=args.config)
 
 
 if __name__ == "__main__":

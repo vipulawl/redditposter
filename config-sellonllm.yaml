@@ -1,0 +1,110 @@
+# SellOnLLM: answer people asking how to get their brand into AI answers. Fully automatic, brand always disclosed,
+# never a link. Run: python main.py --config config-sellonllm.yaml [--dry-run]
+
+subreddits:
+  - SEO
+  - bigseo
+  - TechSEO
+  - juststart
+  - shopify
+  - ecommerce
+  - SaaS
+  - startups
+  - Entrepreneur
+  - smallbusiness
+  - marketing
+  - digital_marketing
+  - DigitalMarketing
+  - content_marketing
+  - AskMarketing
+  - GenerativeEngineOptimization
+  - AIsearch
+
+topics:
+  - name: "AEO / AI visibility how-to"
+    keywords:
+      - "aeo"
+      - "answer engine optimization"
+      - "answer engine optimisation"
+      - "generative engine optimization"
+      - "generative engine optimisation"
+      - "llm seo"
+      - "llm optimization"
+      - "ai seo"
+      - "ai visibility"
+      - "ai search visibility"
+      - "ai search optimization"
+      - "ai overviews"
+      - "ai overview"
+      - "ai mode"
+      - "llms.txt"
+      - "gptbot"
+      - "oai-searchbot"
+      - "show up in chatgpt"
+      - "appear in chatgpt"
+      - "rank in chatgpt"
+      - "ranking in chatgpt"
+      - "rank on chatgpt"
+      - "mentioned by chatgpt"
+      - "recommended by chatgpt"
+      - "chatgpt recommend"
+      - "chatgpt recommends"
+      - "cited by chatgpt"
+      - "chatgpt citations"
+      - "chatgpt shopping"
+      - "show up in perplexity"
+      - "cited by perplexity"
+      - "perplexity citations"
+      - "show up in ai"
+      - "mentioned by ai"
+      - "recommended by ai"
+      - "cited by ai"
+      - "ai citations"
+      - "ai answers"
+      - "ai assistants recommend"
+
+product:
+  style: disclosed_answer
+  name: "SellOnLLM"
+  area: "AEO / AI visibility: getting brands named, cited and recommended by AI assistants"
+  persona: "someone who works on SellOnLLM and spends every day checking which brands AI assistants name and why"
+  one_liner: "we track which brands ChatGPT, Perplexity, Gemini and Claude recommend"
+  facts: >-
+    SellOnLLM checks whether ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews name a brand for the questions
+    its buyers ask, shows which competitors and pages AI cites instead, and has an agent that drafts fixes (FAQs, schema,
+    comparison pages, llms.txt) for the owner to approve. It has a Shopify app. In our own scans, most small stores are
+    not named at all for their category questions.
+  url: ""
+  # What actually moves AI answers, so replies are specific instead of generic SEO advice
+  expertise: >-
+    AI assistants answer "best X for Y" questions from pages that already rank and get cited: listicles, review sites
+    (G2, Capterra, Trustpilot), Reddit threads, Wikipedia, comparison pages. Being named there matters more than your
+    own blog. Ask the assistant the exact buyer question, open the sources it cites, and get onto those pages (pitch
+    the listicle author, collect reviews on the cited review site, answer the cited Reddit threads honestly).
+    On your own site: a page that answers the exact question in the first 2-3 sentences; a comparison table with real
+    prices and who each option is for; FAQ sections written as the buyer asks; the category words a buyer uses
+    ("handmade ceramic mugs") in titles and H1, not only brand words; Product/Organization/FAQ schema; consistent
+    name, category and prices everywhere. Let OAI-SearchBot, PerplexityBot and Googlebot crawl (check robots.txt and
+    Cloudflare bot settings); ChatGPT search uses Bing's index, so check Bing Webmaster Tools. Keep pages fresh with
+    visible dates. llms.txt is cheap to add but there is no evidence it changes citations yet. Measure by asking the
+    same questions every week; answers vary between runs, so look at how often you are named, not one answer.
+    Local businesses (dentists, restaurants, trades): AI pulls from map and directory data, so claim Bing Places and
+    Apple Business Connect as well as Google, keep name/address/phone identical everywhere, get onto the local
+    directories and "best X in city" articles it cites, ask for reviews that mention the service and the city, and
+    give each service its own page with the city in the title. Review sites differ by business: G2/Capterra for
+    software, Trustpilot or Etsy-style marketplaces for shops, Google/Yelp/local directories for local services.
+
+settings:
+  min_post_score: 0
+  max_post_age_hours: 24
+  min_author_karma: 0
+  max_existing_comments: 30     # past this, a new reply is buried
+  post_sort: "new"
+  posts_per_subreddit: 50
+  exact_phrase_match: true
+  delay_between_comments: 60
+  max_comments_per_run: 1
+  daily_cap: 2                  # comments in the last 24 h, counted from the account itself (no state file needed)
+  min_gap_minutes: 30
+  one_per_subreddit_per_days: 3 # never reply in the same subreddit more often than this
+  skip_already_commented: true
