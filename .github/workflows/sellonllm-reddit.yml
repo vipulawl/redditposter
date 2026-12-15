@@ -31,4 +31,6 @@ jobs:
           REDDIT_REFRESH_TOKEN: ${{ secrets.SELLONLLM_REDDIT_REFRESH_TOKEN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
-        run: python main.py --config config-sellonllm.yaml $DRY_RUN
+        run: |
+          if [ -z "$REDDIT_REFRESH_TOKEN" ]; then echo "SELLONLLM_REDDIT_* secrets not set yet; skipping." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          python main.py --config config-sellonllm.yaml $DRY_RUN
