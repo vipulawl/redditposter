@@ -24,7 +24,7 @@ Fully automatic, every 2 hours on GitHub Actions. No approval step and no email:
   - 50–260 words.
 - **Limits** are counted from the account's own comment history, so they hold across stateless runs:
   - 1 reply per run;
-  - 2 per 24 h;
+  - 5 per 24 h;
   - 30 min apart;
   - the same subreddit at most once every 3 days;
   - posts with more than 30 comments are skipped.

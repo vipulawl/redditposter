@@ -108,7 +108,7 @@ settings:
   exact_phrase_match: true
   delay_between_comments: 60
   max_comments_per_run: 1
-  daily_cap: 2                  # comments in the last 24 h, counted from the account itself (no state file needed)
+  daily_cap: 5                  # comments in the last 24 h, counted from the account itself (no state file needed)
   min_gap_minutes: 30
   one_per_subreddit_per_days: 3 # never reply in the same subreddit more often than this
   skip_already_commented: true

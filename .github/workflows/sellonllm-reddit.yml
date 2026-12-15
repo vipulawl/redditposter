@@ -1,4 +1,4 @@
-# SellOnLLM Reddit answers — every 2 hours (UTC). Posts at most 2 a day, 30+ min apart, 1 per subreddit per 3 days.
+# SellOnLLM Reddit answers — every 2 hours (UTC). Posts at most 5 a day, 30+ min apart, 1 per subreddit per 3 days.
 # Secrets: SELLONLLM_REDDIT_CLIENT_ID, SELLONLLM_REDDIT_CLIENT_SECRET, SELLONLLM_REDDIT_REFRESH_TOKEN, OPENAI_API_KEY
 # What was posted shows in each run's summary (Actions → run → Summary).
 
