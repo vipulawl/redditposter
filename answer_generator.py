@@ -46,6 +46,7 @@ Say yes ONLY when ALL are true:
 - A person is asking for SPECIFIC help or instructions they can act on (how do I…, what should I change…, why isn't my site/brand showing up…, what's the right way to…).
 - The question is about getting a brand, site, store or product named, cited or recommended by AI assistants (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews / AI Mode, Copilot), AEO/GEO, llms.txt, or AI crawlers.
 - An expert could give a concrete, useful answer from the post alone.
+Say no when the OP is SHARING (results, a case study, a tool, a workflow, an essay or "what we changed"), even if it ends with "thoughts?" or "what do you think?".
 Say no to: news, opinion or debate posts, rants, memes, job or hiring posts, people promoting their own tool, link roundups, vague "is SEO dead" posts, and anything only loosely about AI.
 Respond only with JSON: {{"fit": true | false, "question": "<the OP's actual question in one sentence>", "reason": "<short>"}}"""
     return _json(_client(), "gpt-4o-mini", system, f"TITLE: {title}\n\nBODY: {body[:2500]}", 200, 0)
@@ -80,7 +81,8 @@ Brand rule:
 - If the SUBREDDIT RULES forbid self-promotion, product mentions, or affiliated posting, do NOT mention {name} at all: just answer.
 - The answer must be fully useful even if the mention were deleted.
 
-Respond only with JSON: {{"brand_allowed_by_rules": true | false, "reply": "<the comment text>"}}"""
+How to read the rules: brand_allowed_by_rules is false ONLY if a rule clearly forbids mentioning a company you work for or any self-promotion, including disclosed mentions without links. Rules that only ban links, spam, ads, unsolicited DMs or low-effort posts do NOT forbid a disclosed mention without a link.
+Respond only with JSON: {{"brand_allowed_by_rules": true | false, "rule": "<the exact rule that forbids it, or empty>", "reply": "<the comment text>"}}"""
     user = f"SUBREDDIT: r/{subreddit}\nSUBREDDIT RULES:\n{_rules_text(rules)}\n\nOP QUESTION: {question}\n\nTITLE: {title}\n\nBODY: {body[:3000]}"
     if fix:
         user += "\n\nYOUR LAST DRAFT FAILED THESE CHECKS, fix them: " + "; ".join(fix)
@@ -130,6 +132,8 @@ def generate_answer(title: str, body: str, subreddit: str, rules: list[str], con
         issues = problems(reply, config, allowed)
         if not issues:
             break
+    if not allowed:
+        print(f"  [NO BRAND] r/{subreddit} rule: {str(out.get('rule', ''))[:160]}")
     if issues:
         print(f"  [SKIP] draft failed checks: {', '.join(issues)}")
         return None
