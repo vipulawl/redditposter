@@ -47,7 +47,7 @@ def main():
     # Redirect URI must match EXACTLY what's in your Reddit app settings
     redirect_uri = os.environ.get("REDDIT_REDIRECT_URI", "http://localhost:8080")
 
-    scopes = ["read", "submit", "identity"]
+    scopes = ["read", "submit", "identity", "history"]
 
     reddit = praw.Reddit(
         client_id=client_id,

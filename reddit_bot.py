@@ -155,23 +155,50 @@ def post_passes_filters(submission: Submission, config: Config) -> bool:
     return True
 
 
+ACTIVITY_FILE = Path(__file__).parent / "state" / "sellonllm-activity.json"
+
+
+def load_activity_log() -> list[dict]:
+    try:
+        return json.loads(ACTIVITY_FILE.read_text()).get("comments", [])
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
+
+def log_comment(post_id: str, subreddit: str, permalink: str):
+    """Kept in the repo (the workflow commits it), so limits hold even when Reddit won't share the comment history."""
+    rows = [r for r in load_activity_log() if datetime.utcnow().timestamp() - r["at"] < 30 * 86400]
+    rows.append({"post": post_id, "sub": subreddit.lower(), "at": datetime.utcnow().timestamp(), "url": f"https://reddit.com{permalink}"})
+    ACTIVITY_FILE.parent.mkdir(exist_ok=True)
+    ACTIVITY_FILE.write_text(json.dumps({"comments": rows}, indent=2))
+
+
 def recent_activity(reddit: praw.Reddit, config: Config) -> dict:
-    """The account's own comments in the configured subreddits: how many in 24 h, the latest time, and where."""
+    """The account's own comments in the configured subreddits: how many in 24 h, the latest time, and where.
+    Read from Reddit (needs the 'history' scope) and from the activity log; the higher count wins."""
     subs = {s.lower() for s in config.subreddits}
     now = datetime.utcnow().timestamp()
-    out = {"last_24h": 0, "latest": 0.0, "by_sub": {}}
+    out = {"last_24h": 0, "latest": 0.0, "by_sub": {}, "posted": set()}
+    seen = set()
+
+    def add(cid, sub, at, post=None):
+        if cid in seen or sub not in subs:
+            return
+        seen.add(cid)
+        if post:
+            out["posted"].add(post)
+        if now - at < 86400:
+            out["last_24h"] += 1
+        out["latest"] = max(out["latest"], at)
+        out["by_sub"][sub] = max(out["by_sub"].get(sub, 0), at)
+
     try:
         for c in reddit.user.me().comments.new(limit=100):
-            sub = c.subreddit.display_name.lower()
-            if sub not in subs:
-                continue
-            if now - c.created_utc < 86400:
-                out["last_24h"] += 1
-            out["latest"] = max(out["latest"], c.created_utc)
-            out["by_sub"][sub] = max(out["by_sub"].get(sub, 0), c.created_utc)
+            add(c.link_id.split("_")[-1], c.subreddit.display_name.lower(), c.created_utc, c.link_id.split("_")[-1])
     except Exception as e:
-        print(f"[WARN] could not read own comments: {e}")
-        out["unknown"] = True
+        print(f"[INFO] Reddit comment history unavailable ({e}); using the activity log")
+    for r in load_activity_log():
+        add(r["post"], r["sub"], r["at"], r["post"])
     return out
 
 
@@ -206,9 +233,6 @@ def run_bot(dry_run: bool = False, config_path: str = "config.yaml"):
     gap = config.settings.get("min_gap_minutes", 0) * 60
     sub_days = config.settings.get("one_per_subreddit_per_days", 0)
     if disclosed and not dry_run:
-        if activity.get("unknown"):
-            print("Stopping: can't verify the daily cap.")
-            return
         if daily_cap is not None and activity["last_24h"] >= daily_cap:
             print(f"Daily cap reached ({activity['last_24h']}/{daily_cap} in 24 h).")
             write_summary(summary + [f"Daily cap reached ({activity['last_24h']}/{daily_cap})."])
@@ -267,7 +291,7 @@ def run_bot(dry_run: bool = False, config_path: str = "config.yaml"):
                 posts_checked += 1
 
                 # Skip if already commented
-                if submission.id in commented_ids:
+                if submission.id in commented_ids or submission.id in activity.get("posted", set()):
                     continue
 
                 # Check filters
@@ -325,6 +349,8 @@ def run_bot(dry_run: bool = False, config_path: str = "config.yaml"):
                         print(f"\n[POSTED] Commented on: {submission.title[:60]}...")
                         print(f"  URL: https://reddit.com{submission.permalink}")
                         save_commented_post(submission.id, config)
+                        if disclosed:
+                            log_comment(submission.id, subreddit_name, submission.permalink)
                         summary.append(f"- **Replied** in r/{subreddit_name}: [{submission.title[:80]}](https://reddit.com{submission.permalink})\n\n  > " + comment_text.replace("\n", "\n  > "))
                         comments_posted += 1
                         time.sleep(delay)

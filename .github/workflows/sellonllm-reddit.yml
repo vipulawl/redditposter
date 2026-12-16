@@ -1,4 +1,4 @@
-# SellOnLLM Reddit answers — every 2 hours (UTC). Posts at most 5 a day, 30+ min apart, 1 per subreddit per 3 days.
+# SellOnLLM Reddit answers — hourly (UTC; GitHub drops some scheduled runs). Posts at most 5 a day, 30+ min apart, 1 per subreddit per 3 days.
 # Secrets: SELLONLLM_REDDIT_CLIENT_ID, SELLONLLM_REDDIT_CLIENT_SECRET, SELLONLLM_REDDIT_REFRESH_TOKEN, OPENAI_API_KEY
 # What was posted shows in each run's summary (Actions → run → Summary).
 
@@ -6,13 +6,20 @@ name: SellOnLLM Reddit answers
 
 on:
   schedule:
-    - cron: "37 */2 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Draft only, don't post"
         type: boolean
         default: true
+
+permissions:
+  contents: write   # commits state/sellonllm-activity.json (the daily-limit log)
+
+concurrency:
+  group: sellonllm-reddit
+  cancel-in-progress: false
 
 jobs:
   answer:
@@ -34,3 +41,11 @@ jobs:
         run: |
           if [ -z "$REDDIT_REFRESH_TOKEN" ]; then echo "SELLONLLM_REDDIT_* secrets not set yet; skipping." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           python main.py --config config-sellonllm.yaml $DRY_RUN
+      - name: Save the activity log
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain state/)" ]; then
+            git config user.name "sellonllm-reddit-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/ && git commit -m "Activity log: new SellOnLLM reply" && git pull --rebase -q && git push -q
+          fi
