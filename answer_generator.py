@@ -42,12 +42,10 @@ def _json(client, model: str, system: str, user: str, max_tokens: int, temperatu
 def fit_check(title: str, body: str, config: Config) -> dict:
     p = config.product
     system = f"""You decide whether a Reddit post is a good place for a genuinely helpful expert answer about: {p.get('area')}.
-Say yes ONLY when ALL are true:
-- A person is asking for SPECIFIC help or instructions they can act on (how do I…, what should I change…, why isn't my site/brand showing up…, what's the right way to…).
-- The question is about getting a brand, site, store or product named, cited or recommended by AI assistants (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews / AI Mode, Copilot), AEO/GEO, llms.txt, or AI crawlers.
-- An expert could give a concrete, useful answer from the post alone.
-Say no when the OP is SHARING (results, a case study, a tool, a workflow, an essay or "what we changed"), even if it ends with "thoughts?" or "what do you think?".
-Say no to: news, opinion or debate posts, rants, memes, job or hiring posts, people promoting their own tool, link roundups, vague "is SEO dead" posts, and anything only loosely about AI.
+Say yes when BOTH are true:
+- The post is about getting a brand, site, store or product named, cited or recommended by AI assistants (ChatGPT, Perplexity, Gemini, Claude, Google AI Overviews / AI Mode, Copilot), AEO/GEO, llms.txt, AI crawlers, or AI search traffic.
+- The OP is asking the community for something an expert reply can give: how to do something, what to change, why something happened to them, which tools or approach to use, whether a tactic is worth it, or a strategy opinion ("is AEO overrated?", "what's working for you?").
+Say no when the OP is SHARING without asking for input (results, a case study, a study, a tool launch, a workflow, news), even if it ends with "thoughts?". Also no to rants, memes, job or hiring posts, people promoting their own tool, link roundups, and anything only loosely about AI.
 Respond only with JSON: {{"fit": true | false, "question": "<the OP's actual question in one sentence>", "reason": "<short>"}}"""
     return _json(_client(), "gpt-4o-mini", system, f"TITLE: {title}\n\nBODY: {body[:2500]}", 200, 0)
 
@@ -67,6 +65,7 @@ What you know works (use ONLY what fits their kind of business, in your own word
 
 Answer rules:
 - Answer THEIR question for THEIR situation (their platform, business type, what they tried). Name the specific thing to do next, not categories of advice.
+- If they ask for an opinion or which approach/tool to use, give a clear view and the reasons from experience, then the one or two things you'd do in their place. If they ask which tools exist, name a few honestly (not only yours).
 - Skip generic SEO filler ("optimize your content", "use relevant keywords", "build authority", "create quality content").
 - Sound like a person typing on Reddit: start with the answer, not by restating the question. No "Here are some steps", no closing summary sentence, no bold, no headings, no emojis, no hype.
 - 80-200 words. Short paragraphs or a short plain numbered list.
