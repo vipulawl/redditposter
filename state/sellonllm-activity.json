@@ -29,6 +29,12 @@
       "sub": "askmarketing",
       "at": 1797592105.20449,
       "url": "https://reddit.com/r/AskMarketing/comments/1yno2vw/how_well_are_you_keeping_up_with_the_ai_is_you/"
+    },
+    {
+      "post": "1yntjhf",
+      "sub": "digitalmarketing",
+      "at": 1797618515.492129,
+      "url": "https://reddit.com/r/DigitalMarketing/comments/1yntjhf/are_businesses_preparing_for_chatgpt_and_ai/"
     }
   ],
   "rejected": [
@@ -59,6 +65,10 @@
     {
       "post": "1ynzbu6",
       "at": 1797611885.841454
+    },
+    {
+      "post": "1ynqdtg",
+      "at": 1797618505.694104
     }
   ]
 }
