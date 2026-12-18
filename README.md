@@ -26,7 +26,7 @@ Fully automatic, every 2 hours on GitHub Actions. No approval step and no email:
   - 1 reply per run;
   - 5 per 24 h;
   - 30 min apart;
-  - the same subreddit at most once every 3 days;
+  - no per-subreddit pause (`one_per_subreddit_per_days: 0`): any matching post can get a reply;
   - posts with more than 30 comments are skipped.
 - **Cost:** about $0.01 per post evaluated, up to about $0.10 a day.
 

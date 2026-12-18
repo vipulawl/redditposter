@@ -110,5 +110,5 @@ settings:
   max_comments_per_run: 1
   daily_cap: 5                  # comments in the last 24 h, counted from the account itself (no state file needed)
   min_gap_minutes: 30
-  one_per_subreddit_per_days: 3 # never reply in the same subreddit more often than this
+  one_per_subreddit_per_days: 0 # no per-subreddit pause: every matching post is eligible
   skip_already_commented: true
