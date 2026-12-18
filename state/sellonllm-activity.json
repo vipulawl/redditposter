@@ -23,6 +23,30 @@
       "sub": "digitalmarketing",
       "at": 1797551485.022383,
       "url": "https://reddit.com/r/DigitalMarketing/comments/1ymx65v/is_this_is_the_real_stick_target_for_a_single_seo/"
+    },
+    {
+      "post": "1yno2vw",
+      "sub": "askmarketing",
+      "at": 1797592105.20449,
+      "url": "https://reddit.com/r/AskMarketing/comments/1yno2vw/how_well_are_you_keeping_up_with_the_ai_is_you/"
+    }
+  ],
+  "rejected": [
+    {
+      "post": "1yn417p",
+      "at": 1797592088.113516
+    },
+    {
+      "post": "1ynr8go",
+      "at": 1797592091.59785
+    },
+    {
+      "post": "1ynry2c",
+      "at": 1797592096.374846
+    },
+    {
+      "post": "1ynp3ln",
+      "at": 1797592100.616961
     }
   ]
 }
