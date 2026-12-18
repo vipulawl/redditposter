@@ -158,19 +158,48 @@ def post_passes_filters(submission: Submission, config: Config) -> bool:
 ACTIVITY_FILE = Path(__file__).parent / "state" / "sellonllm-activity.json"
 
 
-def load_activity_log() -> list[dict]:
+SKIP_MEMORY_SECONDS = 48 * 3600  # longer than the 24 h post window, so a rejected post is never judged twice
+
+
+def _read_activity() -> dict:
     try:
-        return json.loads(ACTIVITY_FILE.read_text()).get("comments", [])
+        return json.loads(ACTIVITY_FILE.read_text())
     except (FileNotFoundError, json.JSONDecodeError):
-        return []
+        return {}
+
+
+def _write_activity(data: dict):
+    ACTIVITY_FILE.parent.mkdir(exist_ok=True)
+    ACTIVITY_FILE.write_text(json.dumps(data, indent=2))
+
+
+def load_activity_log() -> list[dict]:
+    return _read_activity().get("comments", [])
 
 
 def log_comment(post_id: str, subreddit: str, permalink: str):
     """Kept in the repo (the workflow commits it), so limits hold even when Reddit won't share the comment history."""
-    rows = [r for r in load_activity_log() if datetime.utcnow().timestamp() - r["at"] < 30 * 86400]
-    rows.append({"post": post_id, "sub": subreddit.lower(), "at": datetime.utcnow().timestamp(), "url": f"https://reddit.com{permalink}"})
-    ACTIVITY_FILE.parent.mkdir(exist_ok=True)
-    ACTIVITY_FILE.write_text(json.dumps({"comments": rows}, indent=2))
+    data = _read_activity()
+    now = datetime.utcnow().timestamp()
+    rows = [r for r in data.get("comments", []) if now - r["at"] < 30 * 86400]
+    rows.append({"post": post_id, "sub": subreddit.lower(), "at": now, "url": f"https://reddit.com{permalink}"})
+    data["comments"] = rows
+    _write_activity(data)
+
+
+def recently_rejected() -> set[str]:
+    now = datetime.utcnow().timestamp()
+    return {r["post"] for r in _read_activity().get("rejected", []) if now - r["at"] < SKIP_MEMORY_SECONDS}
+
+
+def log_rejected(post_id: str):
+    """Posts the fit check turned down, so later runs don't pay OpenAI to judge them again."""
+    data = _read_activity()
+    now = datetime.utcnow().timestamp()
+    rows = [r for r in data.get("rejected", []) if now - r["at"] < SKIP_MEMORY_SECONDS and r["post"] != post_id]
+    rows.append({"post": post_id, "at": now})
+    data["rejected"] = rows
+    _write_activity(data)
 
 
 def recent_activity(reddit: praw.Reddit, config: Config) -> dict:
@@ -225,6 +254,7 @@ def run_bot(dry_run: bool = False, config_path: str = "config.yaml"):
     config = load_config(Path(__file__).parent / config_path)
     reddit = create_reddit_client()
     disclosed = config.product.get("style") == "disclosed_answer"
+    rejected_ids = recently_rejected() if disclosed else set()
     summary = [f"## {config.product.get('name', 'Reddit bot')} run ({'dry run' if dry_run else 'live'})"]
 
     # Daily cap and spacing, read from the account itself so they hold across stateless runs
@@ -305,6 +335,9 @@ def run_bot(dry_run: bool = False, config_path: str = "config.yaml"):
                     continue
                 posts_matched_keywords += 1
                 matched = topic.get("_matched_phrase", "")
+                if disclosed and submission.id in rejected_ids:
+                    print(f"  [SKIP] judged not a fit in an earlier run: {submission.title[:50]}...")
+                    continue
                 print(f"  [EVAL] phrase={matched!r} | {submission.title[:55]}...")
 
                 # Generate comment
@@ -329,6 +362,8 @@ def run_bot(dry_run: bool = False, config_path: str = "config.yaml"):
                 if not comment_text or len(comment_text.strip()) < 10:
                     if comment_text is None:
                         print(f"  [SKIP] OpenAI assessed post as not relevant: {submission.title[:50]}...")
+                        if disclosed and not dry_run:
+                            log_rejected(submission.id)
                     continue
 
                 # Post or simulate

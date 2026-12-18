@@ -1,4 +1,5 @@
-# SellOnLLM Reddit answers — every 30 min (UTC; GitHub drops many scheduled runs, so we try often; limits stay in the bot). Posts at most 5 a day, 30+ min apart, 1 per subreddit per 3 days.
+# SellOnLLM Reddit answers — started every 30 min by the sellonllm.com Cloudflare Worker cron (7,37 * * * *) via workflow_dispatch,
+# because GitHub drops most scheduled runs; the schedule below is only a fallback. Limits stay in the bot. Posts at most 5 a day, 30+ min apart, 1 per subreddit per 3 days.
 # Secrets: SELLONLLM_REDDIT_CLIENT_ID, SELLONLLM_REDDIT_CLIENT_SECRET, SELLONLLM_REDDIT_REFRESH_TOKEN, OPENAI_API_KEY
 # What was posted shows in each run's summary (Actions → run → Summary).
 
@@ -47,5 +48,5 @@ jobs:
           if [ -n "$(git status --porcelain state/)" ]; then
             git config user.name "sellonllm-reddit-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add state/ && git commit -m "Activity log: new SellOnLLM reply" && git pull --rebase -q && git push -q
+            git add state/ && git commit -m "Activity log: SellOnLLM replies and rejected posts" && git pull --rebase -q && git push -q
           fi
