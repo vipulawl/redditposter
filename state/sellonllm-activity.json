@@ -47,6 +47,12 @@
       "sub": "aeo",
       "at": 1797626304.148288,
       "url": "https://reddit.com/r/aeo/comments/1yo1ghd/i_read_what_google_and_openai_publish_about_aeo/"
+    },
+    {
+      "post": "1ynvlg5",
+      "sub": "aeo",
+      "at": 1797638903.972248,
+      "url": "https://reddit.com/r/aeo/comments/1ynvlg5/when_the_same_prompt_gives_totally_different/"
     }
   ],
   "rejected": [
@@ -81,6 +87,18 @@
     {
       "post": "1ynqdtg",
       "at": 1797618505.694104
+    },
+    {
+      "post": "1yo0m4j",
+      "at": 1797638896.722208
+    },
+    {
+      "post": "1ynwkxq",
+      "at": 1797638898.026342
+    },
+    {
+      "post": "1ynvqd5",
+      "at": 1797638899.31234
     }
   ]
 }
