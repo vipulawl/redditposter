@@ -89,41 +89,15 @@
       "sub": "techseo",
       "at": 1797768496.757951,
       "url": "https://reddit.com/r/TechSEO/comments/1ypanlo/my_hosts_firewall_made_my_site_invisible_to/"
+    },
+    {
+      "post": "1yp76ll",
+      "sub": "saas",
+      "at": 1797793693.417006,
+      "url": "https://reddit.com/r/SaaS/comments/1yp76ll/is_seo_is_still_working_for_saas/"
     }
   ],
   "rejected": [
-    {
-      "post": "1yn417p",
-      "at": 1797592088.113516
-    },
-    {
-      "post": "1ynr8go",
-      "at": 1797592091.59785
-    },
-    {
-      "post": "1ynry2c",
-      "at": 1797592096.374846
-    },
-    {
-      "post": "1ynp3ln",
-      "at": 1797592100.616961
-    },
-    {
-      "post": "1yntv2d",
-      "at": 1797595697.275194
-    },
-    {
-      "post": "1yntqfo",
-      "at": 1797595700.600082
-    },
-    {
-      "post": "1ynzbu6",
-      "at": 1797611885.841454
-    },
-    {
-      "post": "1ynqdtg",
-      "at": 1797618505.694104
-    },
     {
       "post": "1yo0m4j",
       "at": 1797638896.722208
@@ -147,6 +121,10 @@
     {
       "post": "1yov4n5",
       "at": 1797709086.431495
+    },
+    {
+      "post": "1ypln5m",
+      "at": 1797793686.404419
     }
   ]
 }
