@@ -119,21 +119,15 @@
       "sub": "saas",
       "at": 1797856694.284342,
       "url": "https://reddit.com/r/SaaS/comments/1yq4z74/bings_ai_overview_listed_my_18dayold_saas_as_1_of/"
+    },
+    {
+      "post": "1yq5l5h",
+      "sub": "digitalmarketing",
+      "at": 1797881903.150602,
+      "url": "https://reddit.com/r/DigitalMarketing/comments/1yq5l5h/what_are_the_different_ways_i_can_market_my/"
     }
   ],
   "rejected": [
-    {
-      "post": "1yo73op",
-      "at": 1797680290.227294
-    },
-    {
-      "post": "1yoktcj",
-      "at": 1797680300.00447
-    },
-    {
-      "post": "1yov4n5",
-      "at": 1797709086.431495
-    },
     {
       "post": "1ypln5m",
       "at": 1797793686.404419
@@ -157,6 +151,14 @@
     {
       "post": "1yq383r",
       "at": 1797847716.799671
+    },
+    {
+      "post": "1yqbgfo",
+      "at": 1797881890.139236
+    },
+    {
+      "post": "1yqb3wl",
+      "at": 1797881892.36366
     }
   ]
 }
