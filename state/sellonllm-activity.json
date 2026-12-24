@@ -197,33 +197,15 @@
       "sub": "aeo",
       "at": 1798108710.905615,
       "url": "https://reddit.com/r/aeo/comments/1ysdk2j/i_checked_why_chatgpt_recommends_certain/"
+    },
+    {
+      "post": "1ysj73o",
+      "sub": "aeo",
+      "at": 1798114105.955983,
+      "url": "https://reddit.com/r/aeo/comments/1ysj73o/have_you_recently_experienced_high_volatility_in/"
     }
   ],
   "rejected": [
-    {
-      "post": "1yquicb",
-      "at": 1797937686.234721
-    },
-    {
-      "post": "1yqhxhq",
-      "at": 1797937690.957293
-    },
-    {
-      "post": "1yqhvg5",
-      "at": 1797937692.723094
-    },
-    {
-      "post": "1yqwim7",
-      "at": 1797937696.942622
-    },
-    {
-      "post": "1yqmhfc",
-      "at": 1797937699.533155
-    },
-    {
-      "post": "1yqxdfr",
-      "at": 1797937704.355236
-    },
     {
       "post": "1yqhvtd",
       "at": 1797943118.298294
@@ -279,6 +261,10 @@
     {
       "post": "1ysh0ig",
       "at": 1798108704.223704
+    },
+    {
+      "post": "1ys0ksc",
+      "at": 1798114086.584304
     }
   ]
 }
