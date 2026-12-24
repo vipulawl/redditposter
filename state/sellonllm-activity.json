@@ -191,6 +191,12 @@
       "sub": "aeo",
       "at": 1798105111.685845,
       "url": "https://reddit.com/r/aeo/comments/1ysh3bm/does_ai_actually_understand_what_makes_your_brand/"
+    },
+    {
+      "post": "1ysdk2j",
+      "sub": "aeo",
+      "at": 1798108710.905615,
+      "url": "https://reddit.com/r/aeo/comments/1ysdk2j/i_checked_why_chatgpt_recommends_certain/"
     }
   ],
   "rejected": [
@@ -269,6 +275,10 @@
     {
       "post": "1ys7hst",
       "at": 1798105106.260885
+    },
+    {
+      "post": "1ysh0ig",
+      "at": 1798108704.223704
     }
   ]
 }
