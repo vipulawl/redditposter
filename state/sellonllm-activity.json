@@ -209,6 +209,12 @@
       "sub": "aeo",
       "at": 1798214904.789532,
       "url": "https://reddit.com/r/aeo/comments/1ytdh9e/your_website_has_updated_information_but_ai_still/"
+    },
+    {
+      "post": "1ytiz8q",
+      "sub": "aeo",
+      "at": 1798231105.664119,
+      "url": "https://reddit.com/r/aeo/comments/1ytiz8q/what_is_aeo_dark_traffic_and_how_can_we_measure/"
     }
   ],
   "rejected": [
@@ -307,6 +313,10 @@
     {
       "post": "1ytgw9i",
       "at": 1798225689.362535
+    },
+    {
+      "post": "1ytj7es",
+      "at": 1798231087.905651
     }
   ]
 }
