@@ -257,17 +257,15 @@
       "sub": "aeo",
       "at": 1798486725.099392,
       "url": "https://reddit.com/r/aeo/comments/1yvucj2/ai_named_one_mattress_brand_first_in_10_out_of_10/"
+    },
+    {
+      "post": "1yw7ef8",
+      "sub": "saas",
+      "at": 1798524503.563132,
+      "url": "https://reddit.com/r/SaaS/comments/1yw7ef8/is_anyone_actually_making_videos_for_ai_search_or/"
     }
   ],
   "rejected": [
-    {
-      "post": "1yuceyk",
-      "at": 1798324700.726372
-    },
-    {
-      "post": "1yuddi3",
-      "at": 1798328162.686427
-    },
     {
       "post": "1yv0911",
       "at": 1798400288.563397
@@ -291,6 +289,18 @@
     {
       "post": "1yvtr5o",
       "at": 1798484887.612823
+    },
+    {
+      "post": "1yw7ayl",
+      "at": 1798524488.748069
+    },
+    {
+      "post": "1yvwlxk",
+      "at": 1798524497.437404
+    },
+    {
+      "post": "1yvwlaj",
+      "at": 1798524499.408559
     }
   ]
 }
