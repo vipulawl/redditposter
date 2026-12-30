@@ -293,21 +293,15 @@
       "sub": "aeo",
       "at": 1798619671.365307,
       "url": "https://reddit.com/r/aeo/comments/1yx5530/how_do_you_scale_seo_local_seo_aeo_geo_llmo_from/"
+    },
+    {
+      "post": "1yxabek",
+      "sub": "digitalmarketing",
+      "at": 1798639717.685025,
+      "url": "https://reddit.com/r/DigitalMarketing/comments/1yxabek/is_seo_really_going_to_be_dead_by_2027_or_is_it/"
     }
   ],
   "rejected": [
-    {
-      "post": "1yvixhf",
-      "at": 1798456107.218432
-    },
-    {
-      "post": "1yvjd9s",
-      "at": 1798457889.25385
-    },
-    {
-      "post": "1yvkwbh",
-      "at": 1798463294.360531
-    },
     {
       "post": "1yvllyu",
       "at": 1798474101.0738
@@ -351,6 +345,10 @@
     {
       "post": "1yx3jcq",
       "at": 1798616295.780992
+    },
+    {
+      "post": "1yx8bc1",
+      "at": 1798639707.624736
     }
   ]
 }
